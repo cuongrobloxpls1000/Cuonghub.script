@@ -1,0 +1,216 @@
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local money,j1,esp,fly1,j2,speed,j3,fly2=false,false,false,false,false,false,false,false
+local plusSpeed,doubleJump,infJump,hitbox=false,false,false,false
+
+local gui=Instance.new("ScreenGui")
+gui.Name="CuongHub"
+gui.Parent=player.PlayerGui
+
+
+local cat=Instance.new("TextButton")
+cat.Size=UDim2.new(0,55,0,55)
+cat.Position=UDim2.new(.1,0,.2,0)
+cat.Text="🐱"
+cat.TextSize=28
+cat.BackgroundColor3=Color3.new(0,0,0)
+cat.TextColor3=Color3.new(1,1,1)
+cat.Visible=false
+cat.Active=true
+cat.Draggable=true
+cat.Parent=gui
+
+
+local main=Instance.new("Frame")
+main.Size=UDim2.new(0,520,0,360)
+main.Position=UDim2.new(.5,-260,.5,-180)
+main.BackgroundColor3=Color3.new(0,0,0)
+main.BorderColor3=Color3.new(1,1,1)
+main.Active=true
+main.Draggable=true
+main.Parent=gui
+
+
+local top=Instance.new("TextButton")
+top.Size=UDim2.new(1,0,0,28)
+top.Text="CUONGHUB                            X"
+top.TextColor3=Color3.new(1,1,1)
+top.BackgroundColor3=Color3.new(0,0,0)
+top.Parent=main
+
+
+top.MouseButton1Click:Connect(function()
+	main.Visible=false
+	cat.Visible=true
+end)
+
+
+cat.MouseButton1Click:Connect(function()
+	main.Visible=true
+	cat.Visible=false
+end)
+
+
+local function makeScroll(x,w)
+
+	local s=Instance.new("ScrollingFrame")
+	s.Position=UDim2.new(0,x,0,28)
+	s.Size=UDim2.new(0,w,1,-28)
+	s.CanvasSize=UDim2.new(0,0,5,0)
+	s.ScrollBarThickness=4
+	s.BackgroundColor3=Color3.new(0,0,0)
+	s.BorderColor3=Color3.new(1,1,1)
+	s.Parent=main
+	
+	return s
+	
+end
+
+
+local left=makeScroll(0,120)
+local center=makeScroll(120,280)
+local right=makeScroll(400,120)
+
+
+local search=Instance.new("TextBox")
+search.Size=UDim2.new(1,-10,0,25)
+search.Position=UDim2.new(0,5,0,5)
+search.PlaceholderText="Tìm số..."
+search.Text=""
+search.Parent=center
+
+
+local games={
+	"1. Sorcerer Tower Defense",
+	"2. Sát thủ thầm lặng",
+	"3. Sóng thần Brainrot"
+}
+
+
+for i,v in pairs(games) do
+
+	local t=Instance.new("TextLabel")
+	t.Size=UDim2.new(1,-10,0,25)
+	t.Position=UDim2.new(0,5,0,i*30)
+	t.Text=v
+	t.TextColor3=Color3.new(1,1,1)
+	t.BackgroundTransparency=1
+	t.Parent=right
+	
+end
+
+
+local function toggle(parent,text,yPos,callback)
+
+	local txt=Instance.new("TextLabel")
+	txt.Size=UDim2.new(0,70,0,22)
+	txt.Position=UDim2.new(0,5,0,yPos)
+	txt.Text=text
+	txt.TextScaled=true
+	txt.TextColor3=Color3.new(1,1,1)
+	txt.BackgroundTransparency=1
+	txt.Parent=parent
+
+
+	local b=Instance.new("TextButton")
+	b.Size=UDim2.new(0,40,0,22)
+	b.Position=UDim2.new(1,-45,0,yPos)
+	b.Text="OFF"
+	b.Parent=parent
+
+
+	local state=false
+
+	b.MouseButton1Click:Connect(function()
+
+		state=not state
+		b.Text=state and "ON" or "OFF"
+		callback(state)
+		
+	end)
+	
+end
+
+
+
+toggle(left,"+50 Speed",10,function(v)
+	plusSpeed=v
+end)
+
+toggle(left,"Nhảy 2",40,function(v)
+	doubleJump=v
+end)
+
+toggle(left,"Vô hạn",70,function(v)
+	infJump=v
+end)
+
+toggle(left,"Hitbox",100,function(v)
+	hitbox=v
+end)
+
+
+
+toggle(center,"+100 tiền",50,function(v)
+	money=v
+end)
+
+toggle(center,"Inf Jump",80,function(v)
+	j1=v
+end)
+
+toggle(center,"ESP",140,function(v)
+	esp=v
+end)
+
+toggle(center,"Fly",170,function(v)
+	fly1=v
+end)
+
+toggle(center,"+10000",260,function(v)
+	speed=v
+end)
+
+
+
+UIS.JumpRequest:Connect(function()
+
+	if not player.Character then return end
+	
+	local hum=player.Character:FindFirstChildOfClass("Humanoid")
+
+	if j1 or infJump then
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+	
+end)
+
+
+
+RunService.RenderStepped:Connect(function()
+
+	if not player.Character then return end
+	
+	local hum=player.Character:FindFirstChildOfClass("Humanoid")
+
+	if plusSpeed then
+		hum.WalkSpeed=50
+	else
+		hum.WalkSpeed=speed and 10000 or 16
+	end
+	
+end)
+
+
+
+search:GetPropertyChangedSignal("Text"):Connect(function()
+
+	local n=tonumber(search.Text)
+
+	if n then
+		center.CanvasPosition=Vector2.new(0,(n-1)*120)
+	end
+	
+    end)
